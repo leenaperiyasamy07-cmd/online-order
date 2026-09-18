@@ -1,0 +1,21 @@
+# Local / secrets
+.env
+.env.local
+.env.*.local
+
+# Build
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+
+# OS
+Thumbs.db

@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Checkout — Sri Devi Modern Rice Mill</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+
+<body>
+
+  <div id="nav-root"></div>
+
+  <main class="container py-4 fade-in">
+
+    <h1 class="h3 mb-4">Checkout</h1>
+
+    <!-- Login message -->
+    <div id="gate" class="alert alert-warning d-none">
+      Please
+      <a href="/customer-login.html">sign in with your phone</a>
+      to complete your order.
+    </div>
+
+    <!-- Main checkout -->
+    <div id="mainPanel" class="row g-4 d-none">
+
+      <!-- ORDER SUMMARY -->
+      <div class="col-lg-7">
+
+        <div class="card shadow-sm border-0">
+
+          <div class="card-body">
+
+            <h5 class="card-title">
+              Order summary
+            </h5>
+
+            <ul
+              class="list-group list-group-flush mb-3"
+              id="lines"
+            ></ul>
+
+            <p
+              class="fw-bold mb-0"
+              id="sumTotal"
+            ></p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- DELIVERY DETAILS -->
+      <div class="col-lg-5">
+
+        <div class="card shadow-sm border-0">
+
+          <div class="card-body">
+
+            <h5 class="card-title">
+              Delivery details
+            </h5>
+
+
+            <!-- Recipient Name -->
+            <div class="mb-2">
+
+              <label
+                class="form-label"
+                for="recipientName"
+              >
+                Recipient name
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                id="recipientName"
+                maxlength="120"
+                required
+              />
+
+            </div>
+
+
+            <!-- Phone -->
+            <div class="mb-2">
+
+              <label
+                class="form-label"
+                for="deliveryPhone"
+              >
+                Phone number
+              </label>
+
+              <input
+                type="tel"
+                class="form-control"
+                id="deliveryPhone"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                required
+              />
+
+            </div>
+
+
+            <!-- Address -->
+            <div class="mb-2">
+
+              <label
+                class="form-label"
+                for="deliveryAddress"
+              >
+                Full delivery address
+              </label>
+
+              <textarea
+                class="form-control"
+                id="deliveryAddress"
+                rows="3"
+                maxlength="500"
+                required
+              ></textarea>
+
+            </div>
+
+
+            <!-- Pincode -->
+            <div class="mb-2">
+
+              <label
+                class="form-label"
+                for="deliveryPincode"
+              >
+                Pincode
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                id="deliveryPincode"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                required
+              />
+
+            </div>
+
+
+            <!-- Landmark -->
+            <div class="mb-3">
+
+              <label
+                class="form-label"
+                for="deliveryLandmark"
+              >
+                Landmark (optional)
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                id="deliveryLandmark"
+                maxlength="200"
+              />
+
+            </div>
+
+
+            <!-- PAYMENT -->
+            <h5 class="card-title mt-2">
+              Choose payment
+            </h5>
+
+
+            <!-- COD -->
+            <div class="form-check mb-2">
+
+              <input
+                class="form-check-input"
+                type="radio"
+                name="pay"
+                id="cod"
+                value="COD"
+                checked
+              />
+
+              <label
+                class="form-check-label"
+                for="cod"
+              >
+                Cash on delivery (COD)
+              </label>
+
+            </div>
+
+
+            <!-- ONLINE PAYMENT -->
+            <div class="form-check mb-3">
+
+              <input
+                class="form-check-input"
+                type="radio"
+                name="pay"
+                id="online"
+                value="ONLINE"
+              />
+
+              <label
+                class="form-check-label"
+                for="online"
+              >
+                Online payment (Razorpay)
+              </label>
+
+            </div>
+
+
+            <!-- Online payment information -->
+            <div
+              id="onlineHint"
+              class="small text-muted d-none mb-3"
+            >
+              You will pay securely via Razorpay.
+              Your order is created only after payment is verified.
+            </div>
+
+
+            <!-- Message -->
+            <div
+              id="msg"
+              class="alert d-none"
+            ></div>
+
+
+            <!-- Place order button -->
+            <button
+              type="button"
+              class="btn btn-success w-100"
+              id="place"
+            >
+              Place order
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+
+  <div id="footer-root"></div>
+
+
+  <!-- Bootstrap -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+  </script>
+
+
+  <!-- Razorpay -->
+  <script
+    src="https://checkout.razorpay.com/v1/checkout.js">
+  </script>
+
+
+  <!-- Layout -->
+  <script src="/js/layout.js"></script>
+
+
+  <script>
+
+    let currentTotal = 0;
+
+
+    // =========================================================
+    // SHOW MESSAGE
+    // =========================================================
+
+    function showMsg(text, type) {
+
+      const msg = document.getElementById("msg");
+
+      msg.textContent = text;
+
+      msg.className = "alert alert-" + type;
+
+      msg.classList.remove("d-none");
+    }
+
+
+    // =========================================================
+    // READ DELIVERY DETAILS
+    // =========================================================
+
+    function readDelivery() {
+
+      return {
+
+        recipientName:
+          document.getElementById("recipientName").value.trim(),
+
+        deliveryPhone:
+          document.getElementById("deliveryPhone").value.trim(),
+
+        deliveryAddress:
+          document.getElementById("deliveryAddress").value.trim(),
+
+        deliveryPincode:
+          document.getElementById("deliveryPincode").value.trim(),
+
+        deliveryLandmark:
+          document.getElementById("deliveryLandmark").value.trim() || null
+
+      };
+
+    }
+
+
+    // =========================================================
+    // VALIDATE DELIVERY
+    // =========================================================
+
+    function validateDelivery(d) {
+
+      return (
+
+        d.recipientName &&
+
+        /^\d{10}$/.test(d.deliveryPhone) &&
+
+        d.deliveryAddress &&
+
+        /^\d{6}$/.test(d.deliveryPincode)
+
+      );
+
+    }
+
+
+    // =========================================================
+    // UPDATE PAYMENT UI
+    // =========================================================
+
+    function updatePaymentUi() {
+
+      const online =
+        document.getElementById("online").checked;
+
+      document
+        .getElementById("onlineHint")
+        .classList
+        .toggle("d-none", !online);
+
+      document.getElementById("place").textContent =
+        online
+          ? "Pay & place order"
+          : "Place order";
+
+    }
+
+
+    // =========================================================
+    // PAYMENT RADIO BUTTON
+    // =========================================================
+
+    document
+      .querySelectorAll('input[name="pay"]')
+      .forEach((r) => {
+
+        r.addEventListener(
+          "change",
+          updatePaymentUi
+        );
+
+      });
+
+
+    // =========================================================
+    // REDIRECT AFTER SUCCESS
+    // =========================================================
+
+    function redirectAfterOrder(data) {
+
+      let extra = "";
+
+      if (data.estimatedDeliveryAt) {
+
+        extra =
+          " Expected delivery by " +
+          new Date(
+            data.estimatedDeliveryAt
+          ).toLocaleString() +
+          ".";
+
+      }
+
+      showMsg(
+
+        "Order #" +
+        data.orderId +
+        " placed." +
+        extra +
+        " Redirecting to tracking…",
+
+        "success"
+
+      );
+
+
+      setTimeout(() => {
+
+        location.href =
+          "/tracking.html?order=" +
+          data.orderId;
+
+      }, 1800);
+
+    }
+
+
+    // =========================================================
+    // CASH ON DELIVERY
+    // =========================================================
+
+    async function placeCod(delivery) {
+
+      const r = await fetch(
+        "/api/checkout",
+        {
+
+          method: "POST",
+
+          credentials: "same-origin",
+
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
+
+          body: JSON.stringify({
+
+            paymentMethod: "COD",
+
+            ...delivery
+
+          })
+
+        }
+      );
+
+
+      const data =
+        await r.json().catch(
+          () => ({})
+        );
+
+
+      if (!r.ok) {
+
+        showMsg(
+
+          data.error ||
+          "Checkout failed.",
+
+          "danger"
+
+        );
+
+        return;
+
+      }
+
+
+      redirectAfterOrder(data);
+
+    }
+
+
+    // =========================================================
+    // ONLINE PAYMENT
+    // =========================================================
+
+    async function placeOnline(delivery) {
+
+      try {
+
+        // -----------------------------------------------------
+        // STEP 1: CREATE RAZORPAY ORDER
+        // -----------------------------------------------------
+
+        const createRes =
+          await fetch(
+            "/api/create-order",
+            {
+
+              method: "POST",
+
+              credentials: "same-origin"
+
+            }
+          );
+
+
+        const createData =
+          await createRes
+            .json()
+            .catch(() => ({}));
+
+
+        if (!createRes.ok) {
+
+          showMsg(
+
+            createData.error ||
+            "Could not start online payment.",
+
+            "danger"
+
+          );
+
+          document
+            .getElementById("place")
+            .disabled = false;
+
+          return;
+
+        }
+
+
+        // -----------------------------------------------------
+        // STEP 2: GET RAZORPAY ORDER ID
+        // -----------------------------------------------------
+
+        const orderId =
+          createData.order_id ||
+          createData.razorpayOrderId;
+
+
+        const keyId =
+          createData.key_id ||
+          createData.keyId;
+
+
+        if (!orderId || !keyId) {
+
+          showMsg(
+
+            "Invalid create-order response from server.",
+
+            "danger"
+
+          );
+
+          document
+            .getElementById("place")
+            .disabled = false;
+
+          return;
+
+        }
+
+
+        // -----------------------------------------------------
+        // STEP 3: CHECK RAZORPAY SDK
+        // -----------------------------------------------------
+
+        if (typeof Razorpay === "undefined") {
+
+          showMsg(
+
+            "Razorpay payment gateway could not be loaded. Please check your internet connection and refresh the page.",
+
+            "danger"
+
+          );
+
+          document
+            .getElementById("place")
+            .disabled = false;
+
+          return;
+
+        }
+
+
+        // -----------------------------------------------------
+        // STEP 4: RAZORPAY OPTIONS
+        // -----------------------------------------------------
+
+        const options = {
+
+          key: keyId,
+
+          amount: createData.amount,
+
+          currency:
+            createData.currency || "INR",
+
+          name:
+            "Sri Devi Modern Rice Mill",
+
+          description:
+            "Order payment",
+
+          order_id:
+            orderId,
+
+
+          prefill: {
+
+            contact:
+              delivery.deliveryPhone,
+
+            name:
+              delivery.recipientName
+
+          },
+
+
+          theme: {
+
+            color: "#1a5f2a"
+
+          },
+
+
+          // ---------------------------------------------------
+          // PAYMENT SUCCESS
+          // ---------------------------------------------------
+
+          handler:
+            async function(response) {
+
+              try {
+
+                console.log(
+                  "Razorpay payment successful:",
+                  response
+                );
+
+
+                // ---------------------------------------------
+                // STEP 5: VERIFY PAYMENT
+                // ---------------------------------------------
+
+                const verifyRes =
+                  await fetch(
+                    "/api/verify-payment",
+                    {
+
+                      method: "POST",
+
+                      credentials:
+                        "same-origin",
+
+                      headers: {
+
+                        "Content-Type":
+                          "application/json"
+
+                      },
+
+
+                      body:
+                        JSON.stringify({
+
+                          razorpay_order_id:
+                            response.razorpay_order_id,
+
+                          razorpay_payment_id:
+                            response.razorpay_payment_id,
+
+                          razorpay_signature:
+                            response.razorpay_signature,
+
+                          checkout: {
+
+                            paymentMethod:
+                              "ONLINE",
+
+                            ...delivery
+
+                          }
+
+                        })
+
+                    }
+                  );
+
+
+                const verifyData =
+                  await verifyRes
+                    .json()
+                    .catch(() => ({}));
+
+
+                // ---------------------------------------------
+                // SERVER ERROR
+                // ---------------------------------------------
+
+                if (!verifyRes.ok) {
+
+                  console.error(
+                    "VERIFY PAYMENT ERROR:",
+                    verifyData
+                  );
+
+
+                  showMsg(
+
+                    verifyData.error ||
+
+                    "Payment verification failed. Order was not created.",
+
+                    "danger"
+
+                  );
+
+
+                  document
+                    .getElementById("place")
+                    .disabled = false;
+
+                  return;
+
+                }
+
+
+                // ---------------------------------------------
+                // SUCCESS
+                // ---------------------------------------------
+
+                redirectAfterOrder(
+                  verifyData
+                );
+
+              }
+
+
+              catch (e) {
+
+                console.error(
+                  "PAYMENT VERIFICATION ERROR:",
+                  e
+                );
+
+
+                showMsg(
+
+                  "Payment succeeded but order confirmation failed. Please contact support.",
+
+                  "danger"
+
+                );
+
+
+                document
+                  .getElementById("place")
+                  .disabled = false;
+
+              }
+
+            },
+
+
+          // ---------------------------------------------------
+          // PAYMENT WINDOW CLOSED
+          // ---------------------------------------------------
+
+          modal: {
+
+            ondismiss:
+              function() {
+
+                showMsg(
+
+                  "Payment cancelled. Your cart is unchanged.",
+
+                  "warning"
+
+                );
+
+
+                document
+                  .getElementById("place")
+                  .disabled = false;
+
+              }
+
+          }
+
+        };
+
+
+        // -----------------------------------------------------
+        // STEP 6: CREATE RAZORPAY WINDOW
+        // -----------------------------------------------------
+
+        const rzp =
+          new Razorpay(options);
+
+
+        // -----------------------------------------------------
+        // PAYMENT FAILED
+        // -----------------------------------------------------
+
+        rzp.on(
+          "payment.failed",
+          function(resp) {
+
+            console.error(
+              "RAZORPAY PAYMENT FAILED:",
+              resp
+            );
+
+
+            const reason =
+
+              resp &&
+              resp.error &&
+              resp.error.description
+
+                ? resp.error.description
+
+                : "Payment failed. Please try again or choose Cash on delivery.";
+
+
+            showMsg(
+
+              reason,
+
+              "danger"
+
+            );
+
+
+            document
+              .getElementById("place")
+              .disabled = false;
+
+          }
+        );
+
+
+        // -----------------------------------------------------
+        // OPEN RAZORPAY
+        // -----------------------------------------------------
+
+        rzp.open();
+
+      }
+
+
+      catch (e) {
+
+        console.error(
+          "ONLINE PAYMENT ERROR:",
+          e
+        );
+
+
+        // IMPORTANT:
+        // Do NOT use showError()
+        // Your function is showMsg()
+
+        showMsg(
+
+          "Payment error: " +
+          (
+            e && e.message
+              ? e.message
+              : "Something went wrong. Please try again."
+          ),
+
+          "danger"
+
+        );
+
+
+        document
+          .getElementById("place")
+          .disabled = false;
+
+      }
+
+    }
+
+
+    // =========================================================
+    // INITIALIZE CHECKOUT
+    // =========================================================
+
+    async function init() {
+
+      try {
+
+        // -----------------------------------------------------
+        // CHECK LOGIN
+        // -----------------------------------------------------
+
+        const meResponse =
+          await fetch(
+            "/api/auth/me",
+            {
+              credentials:
+                "same-origin"
+            }
+          );
+
+
+        const me =
+          await meResponse
+            .json()
+            .catch(() => ({}));
+
+
+        if (!meResponse.ok) {
+
+          showMsg(
+
+            me.error ||
+            "Could not load login information. Please sign in again.",
+
+            "danger"
+
+          );
+
+          return;
+
+        }
+
+
+        // -----------------------------------------------------
+        // USER NOT LOGGED IN
+        // -----------------------------------------------------
+
+        if (
+          !me.authenticated ||
+          me.role !== "ROLE_USER"
+        ) {
+
+          document
+            .getElementById("gate")
+            .classList
+            .remove("d-none");
+
+          return;
+
+        }
+
+
+        // -----------------------------------------------------
+        // SHOW CHECKOUT
+        // -----------------------------------------------------
+
+        document
+          .getElementById("mainPanel")
+          .classList
+          .remove("d-none");
+
+
+        // -----------------------------------------------------
+        // SET PHONE
+        // -----------------------------------------------------
+
+        if (me.phone) {
+
+          document
+            .getElementById("deliveryPhone")
+            .value = me.phone;
+
+        }
+
+
+        // -----------------------------------------------------
+        // LOAD CART
+        // -----------------------------------------------------
+
+        const r =
+          await fetch(
+            "/api/cart",
+            {
+              credentials:
+                "same-origin"
+            }
+          );
+
+
+        const cart =
+          await r.json();
+
+
+        const lines =
+          document.getElementById(
+            "lines"
+          );
+
+
+        lines.innerHTML = "";
+
+
+        // -----------------------------------------------------
+        // CART EMPTY
+        // -----------------------------------------------------
+
+        if (
+          !cart.items ||
+          !cart.items.length
+        ) {
+
+          lines.innerHTML =
+            '<li class="list-group-item">' +
+            'Cart empty. ' +
+            '<a href="/products.html">Add items</a>' +
+            '</li>';
+
+
+          document
+            .getElementById("place")
+            .disabled = true;
+
+        }
+
+
+        // -----------------------------------------------------
+        // CART HAS ITEMS
+        // -----------------------------------------------------
+
+        else {
+
+          cart.items.forEach(
+            (i) => {
+
+              const li =
+                document.createElement(
+                  "li"
+                );
+
+
+              li.className =
+                "list-group-item d-flex justify-content-between";
+
+
+              li.innerHTML =
+
+                `<span>${i.name} × ${i.quantity}</span>` +
+
+                `<span>₹${Number(i.lineTotal).toFixed(0)}</span>`;
+
+
+              lines.appendChild(li);
+
+            }
+          );
+
+        }
+
+
+        // -----------------------------------------------------
+        // TOTAL
+        // -----------------------------------------------------
+
+        currentTotal =
+          Number(
+            cart.total
+          ).toFixed(0);
+
+
+        document
+          .getElementById("sumTotal")
+          .textContent =
+            "Total: ₹" +
+            currentTotal;
+
+
+        updatePaymentUi();
+
+      }
+
+
+      catch (e) {
+
+        console.error(
+          "CHECKOUT INIT ERROR:",
+          e
+        );
+
+
+        showMsg(
+
+          "Could not load checkout. " +
+          (
+            e && e.message
+              ? e.message
+              : "Please refresh and try again."
+          ),
+
+          "danger"
+
+        );
+
+      }
+
+    }
+
+
+    // =========================================================
+    // PLACE ORDER BUTTON
+    // =========================================================
+
+    document
+      .getElementById("place")
+      .addEventListener(
+        "click",
+        async () => {
+
+          // Hide old message
+          document
+            .getElementById("msg")
+            .classList
+            .add("d-none");
+
+
+          // Get delivery details
+          const delivery =
+            readDelivery();
+
+
+          // Validate
+          if (
+            !validateDelivery(
+              delivery
+            )
+          ) {
+
+            showMsg(
+
+              "Please enter valid delivery details (name, 10-digit phone, address, 6-digit pincode).",
+
+              "danger"
+
+            );
+
+            return;
+
+          }
+
+
+          // Check payment method
+          const online =
+            document
+              .getElementById("online")
+              .checked;
+
+
+          // Disable button
+          document
+            .getElementById("place")
+            .disabled = true;
+
+
+          try {
+
+            if (online) {
+
+              await placeOnline(
+                delivery
+              );
+
+            }
+
+            else {
+
+              await placeCod(
+                delivery
+              );
+
+              document
+                .getElementById("place")
+                .disabled = false;
+
+            }
+
+          }
+
+
+          catch (e) {
+
+            console.error(
+              "PAYMENT ERROR:",
+              e
+            );
+
+
+            // FIXED:
+            // showError() ❌
+            // showMsg()   ✅
+
+            showMsg(
+
+              "Payment error: " +
+
+              (
+                e && e.message
+                  ? e.message
+                  : "Something went wrong. Please try again."
+              ),
+
+              "danger"
+
+            );
+
+
+            document
+              .getElementById("place")
+              .disabled = false;
+
+          }
+
+        }
+      );
+
+
+    // =========================================================
+    // PAGE LOAD
+    // =========================================================
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      init
+    );
+
+  </script>
+
+</body>
+</html>
